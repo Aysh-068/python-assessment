@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Demand Dashboard</title>
+    <link rel="stylesheet" href="./static/style.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Airline Demand Dashboard</h1>
+        <button id="loadDataBtn">Load Data</button>
+
+        <section id="popularRoutesSection" class="dashboard-section">
+            <h2>Popular Routes</h2>
+            <div id="popularRoutes" class="chart-container"></div>
+        </section>
+
+        <section id="averagePricesSection" class="dashboard-section">
+            <h2>Average Prices</h2>
+            <div id="averagePrices" class="chart-container"></div>
+        </section>
+
+        <section id="aiSummarySection" class="dashboard-section">
+            <h2>AI Summary</h2>
+            <div id="aiSummary"></div>
+        </section>
+    </div>
+
+   <script>
+    document.getElementById('loadDataBtn').addEventListener('click', () => {
+        fetch('/get_data')
+            .then(response => response.json())
+            .then(data => {
+                // Show the dashboard sections after data is loaded
+                document.getElementById('popularRoutesSection').style.display = 'block';
+                document.getElementById('averagePricesSection').style.display = 'block';
+                document.getElementById('aiSummarySection').style.display = 'block';
+
+                // Update Popular Routes chart
+                const popularRoutesData = [{
+                    x: Object.keys(data.popular_routes),
+                    y: Object.values(data.popular_routes),
+                    type: 'bar',
+                    marker: { color: '#3498db' }
+                }];
+                const popularRoutesLayout = {
+                    title: 'Top Routes',
+                    xaxis: { title: 'Route' },
+                    yaxis: { title: 'Demand' }
+                };
+                Plotly.newPlot('popularRoutes', popularRoutesData, popularRoutesLayout);
+
+                // Update Average Prices chart
+                const averagePricesData = [{
+                    x: data.average_prices.routes,
+                    y: data.average_prices.prices,
+                    type: 'bar',
+                    marker: { color: '#2ecc71' }
+                }];
+                const averagePricesLayout = {
+                    title: 'Average Prices',
+                    xaxis: {
+                        title: 'Route',
+                        tickangle: -45,
+                        automargin: true
+                    },
+                    yaxis: {
+                        title: 'Price'
+                    }
+                };
+                Plotly.newPlot('averagePrices', averagePricesData, averagePricesLayout);
+
+                // Update AI Summary
+                document.getElementById('aiSummary').innerText = data.gpt_summary;
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+                document.getElementById('aiSummary').innerText = 'Failed to load data.';
+            });
+    });
+</script>
+</body>
+</html>
